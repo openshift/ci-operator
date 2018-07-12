@@ -245,6 +245,10 @@ type OutputImageTagStepConfiguration struct {
 	// promoted unless explicitly targeted. Use for builds which
 	// are invoked only when testing certain parts of the repo.
 	Optional bool `json:"optional"`
+
+	// RequiredTest allows requiring the specified test step to
+	// complete before this step executes
+	RequiredTest string `json:"required_test"`
 }
 
 // PipelineImageCacheStepConfiguration describes a
@@ -342,6 +346,16 @@ type ProjectDirectoryImageBuildStepConfiguration struct {
 	// promoted unless explicitly targeted. Use for builds which
 	// are invoked only when testing certain parts of the repo.
 	Optional bool `json:"optional"`
+
+	// RequiredTest allows requiring the specified test step to
+	// be executed after this step completes.  Look at
+	// TestStepConfiguration.AdditionalTagForTest for how
+	// the test step will consume the output of this step; This
+	// setting will also be propagated to the implied output
+	// image tag step that is created with this step, where
+	// the output image tag step will now execute unless
+	// the test step specified here completes.
+	RequiredTest string `json:"required_test"`
 }
 
 // ImageBuildInputs is a subset of the v1 OpenShift Build API object

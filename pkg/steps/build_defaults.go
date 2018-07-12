@@ -370,7 +370,8 @@ func stepConfigsForBuild(config *api.ReleaseBuildConfiguration, jobSpec *JobSpec
 					Name: fmt.Sprintf("%s%s", config.ReleaseTagConfiguration.NamePrefix, StableImageStream),
 					Tag:  string(image.To),
 				},
-				Optional: image.Optional,
+				Optional:     image.Optional,
+				RequiredTest: image.RequiredTest,
 			}})
 		} else {
 			buildSteps = append(buildSteps, api.StepConfiguration{OutputImageTagStepConfiguration: &api.OutputImageTagStepConfiguration{
@@ -379,7 +380,8 @@ func stepConfigsForBuild(config *api.ReleaseBuildConfiguration, jobSpec *JobSpec
 					Name: string(image.To),
 					Tag:  "ci",
 				},
-				Optional: image.Optional,
+				Optional:     image.Optional,
+				RequiredTest: image.RequiredTest,
 			}})
 		}
 	}

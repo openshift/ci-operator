@@ -133,11 +133,11 @@ func (s *testStep) Requires() []api.StepLink {
 }
 
 func (s *testStep) Creates() []api.StepLink {
-	return []api.StepLink{}
+	return []api.StepLink{api.TestLink(s.config.As)}
 }
 
 func (s *testStep) Provides() (api.ParameterMap, api.StepLink) {
-	return nil, nil
+	return nil, api.TestLink(s.config.As)
 }
 
 func (s *testStep) Name() string { return s.config.As }
