@@ -276,6 +276,13 @@ type TestStepConfiguration struct {
 	// artifacts to upload. If unset, this will default under
 	// the repository root to _output/local/artifacts.
 	ArtifactDir string `json:"artifact_dir"`
+	// DockerSocket is an optional indication to mount the
+	// docker socket and set the privileged bit
+	DockerSocket bool `json:"docker_socket"`
+	// AddtionalTagForTest is an optional image stream tag
+	// and its associated image reference stored in a specified
+	// environment variable.
+	AdditionalTagForTest AdditionalTestImageTagBuildStepConfiguration `json:"additional_test_image"`
 }
 
 // PipelineImageStreamTagReference is a tag on the
@@ -373,4 +380,12 @@ type RPMImageInjectionStepConfiguration struct {
 // a server from an image with RPMs and exposes it to the web.
 type RPMServeStepConfiguration struct {
 	From PipelineImageStreamTagReference `json:"from"`
+}
+
+// AdditionalTestImageTagBuildStepConfiguration describes a step that
+// has a pipeline tag deferenced as an internal registry
+// docker images reference stored in a supplied env var.
+type AdditionalTestImageTagBuildStepConfiguration struct {
+	From                    PipelineImageStreamTagReference `json:"from"`
+	EnvVarForImageReference string                          `json:"env_var_name"`
 }

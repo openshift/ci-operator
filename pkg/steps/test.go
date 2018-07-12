@@ -55,6 +55,16 @@ func (s *testStep) Run(ctx context.Context, dry bool) error {
 		},
 	}
 
+	if s.config.DockerSocket {
+		setupDockerSocket(pod)
+	}
+
+	if len(s.config.AdditionalTagForTest.From) > 0 {
+		if len(s.config.AdditionalTagForTest.EnvVarForImageReference) > 0 {
+			s.addImageRefAsEnv(pod)
+		}
+	}
+
 	// when the test container terminates and artifact directory has been set, grab everything under the directory
 	var notifier ContainerNotifier = NopNotifier
 	if s.gatherArtifacts() {
@@ -115,7 +125,11 @@ func (s *testStep) Done() (bool, error) {
 }
 
 func (s *testStep) Requires() []api.StepLink {
-	return []api.StepLink{api.InternalImageLink(s.config.From)}
+	links := []api.StepLink{api.InternalImageLink(s.config.From)}
+	if len(s.config.AdditionalTagForTest.From) > 0 {
+		links = append(links, api.InternalImageLink(s.config.AdditionalTagForTest.From))
+	}
+	return links
 }
 
 func (s *testStep) Creates() []api.StepLink {
@@ -132,11 +146,54 @@ func (s *testStep) Description() string {
 	return fmt.Sprintf("Run the tests for %s in a pod and wait for success or failure", s.config.As)
 }
 
-func TestStep(config api.TestStepConfiguration, resources api.ResourceConfiguration, podClient PodClient, artifactDir string, jobSpec *JobSpec) api.Step {
+func (s *testStep) addImageRefAsEnv(pod *coreapi.Pod) {
+	source := fmt.Sprintf("%s:%s", PipelineImageStream, s.config.AdditionalTagForTest.From)
+	ist, err := s.istClient.ImageStreamTags(s.jobSpec.Namespace()).Get(source, meta.GetOptions{})
+	if err != nil {
+		fmt.Errorf("addImageRefAsEnv:  %#v\n", err)
+		return
+	}
+
+	pod.Spec.Containers[0].Env = []coreapi.EnvVar{
+		{
+			Name:  s.config.AdditionalTagForTest.EnvVarForImageReference,
+			Value: ist.Image.DockerImageReference,
+		},
+	}
+}
+
+func setupDockerSocket(pod *coreapi.Pod) {
+	privileged := true
+	dockerSocketVolume := coreapi.Volume{
+		Name: "docker-socket",
+		VolumeSource: coreapi.VolumeSource{
+			HostPath: &coreapi.HostPathVolumeSource{
+				Path: "/var/run/docker.sock",
+			},
+		},
+	}
+
+	dockerSocketVolumeMount := coreapi.VolumeMount{
+		Name:      "docker-socket",
+		MountPath: "/var/run/docker.sock",
+	}
+
+	pod.Spec.Volumes = append(pod.Spec.Volumes,
+		dockerSocketVolume)
+	pod.Spec.Containers[0].VolumeMounts =
+		append(pod.Spec.Containers[0].VolumeMounts,
+			dockerSocketVolumeMount)
+	pod.Spec.Containers[0].SecurityContext = &coreapi.SecurityContext{
+		Privileged: &privileged,
+	}
+}
+
+func TestStep(config api.TestStepConfiguration, resources api.ResourceConfiguration, podClient PodClient, istgetter imageclientset.ImageStreamTagsGetter, artifactDir string, jobSpec *JobSpec) api.Step {
 	return &testStep{
 		config:      config,
 		resources:   resources,
 		podClient:   podClient,
+		istClient:   istgetter,
 		artifactDir: artifactDir,
 		jobSpec:     jobSpec,
 	}
