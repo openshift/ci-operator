@@ -97,7 +97,11 @@ func (s *outputImageTagStep) Done() (bool, error) {
 }
 
 func (s *outputImageTagStep) Requires() []api.StepLink {
-	return []api.StepLink{api.InternalImageLink(s.config.From), api.ReleaseImagesLink()}
+	requirements := []api.StepLink{api.InternalImageLink(s.config.From), api.ReleaseImagesLink()}
+	if len(s.config.RequiredTest) > 0 {
+		requirements = append(requirements, api.TestLink(s.config.RequiredTest))
+	}
+	return requirements
 }
 
 func (s *outputImageTagStep) Creates() []api.StepLink {

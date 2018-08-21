@@ -52,6 +52,26 @@ func (_ allStepsLink) Matches(other StepLink) bool {
 	return true
 }
 
+func TestLink(ref string) StepLink {
+	return &testLink{name: ref}
+}
+
+type testLink struct {
+	name string
+}
+
+func (l *testLink) Same(other StepLink) bool {
+	o, ok := other.(*testLink)
+	if !ok {
+		return false
+	}
+	return o.name == l.name
+}
+
+func (l *testLink) Matches(other StepLink) bool {
+	return l.Same(other)
+}
+
 func ExternalImageLink(ref ImageStreamTagReference) StepLink {
 	return &externalImageLink{image: ref}
 }
