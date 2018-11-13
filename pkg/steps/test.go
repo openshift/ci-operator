@@ -72,6 +72,7 @@ func (s *podStep) Run(ctx context.Context, dry bool) error {
 				{
 					Name:                     s.name,
 					Image:                    image,
+					ImagePullPolicy:          coreapi.PullAlways,
 					Command:                  []string{"/bin/sh", "-c", "#!/bin/sh\nset -eu\n" + s.config.Commands},
 					Resources:                containerResources,
 					TerminationMessagePolicy: coreapi.TerminationMessageFallbackToLogsOnError,
