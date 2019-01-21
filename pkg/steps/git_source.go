@@ -23,12 +23,16 @@ func (s *gitSourceStep) Inputs(ctx context.Context, dry bool) (api.InputDefiniti
 }
 
 func (s *gitSourceStep) Run(ctx context.Context, dry bool) error {
+	ref := s.jobSpec.Refs.BaseRef
+	if len(s.jobSpec.Refs.Pulls) > 0 && s.jobSpec.Refs.Pulls[0].Number != 0 {
+		ref = fmt.Sprintf("pull/%d/head", s.jobSpec.Refs.Pulls[0].Number)
+	}
 	return handleBuild(s.buildClient, buildFromSource(s.jobSpec, "", api.PipelineImageStreamTagReferenceRoot, buildapi.BuildSource{
 		Type:       buildapi.BuildSourceGit,
 		ContextDir: s.config.ContextDir,
 		Git: &buildapi.GitBuildSource{
 			URI: fmt.Sprintf("https://github.com/%s/%s.git", s.jobSpec.Refs.Org, s.jobSpec.Refs.Repo),
-			Ref: s.jobSpec.Refs.BaseRef,
+			Ref: ref,
 		},
 	}, s.config.DockerfilePath, s.resources), dry)
 }
