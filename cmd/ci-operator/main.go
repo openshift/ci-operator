@@ -286,7 +286,9 @@ func (o *options) Complete() error {
 		if err != nil {
 			return fmt.Errorf("failed to determine job spec: failed to resolve --git-ref: %v", err)
 		}
+		pulls := jobSpec.Refs.Pulls
 		jobSpec.Refs = spec.Refs
+		jobSpec.Refs.Pulls = pulls
 	}
 	jobSpec.BaseNamespace = o.baseNamespace
 	o.jobSpec = jobSpec
